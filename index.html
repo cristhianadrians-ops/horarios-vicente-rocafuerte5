@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horarios | U.E. Vicente Rocafuerte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <style>
+    :root {
+      --azul: #082f49;
+      --azul-2: #0369a1;
+      --oro: #facc15;
+      --fondo: #e0f2fe;
+      --blanco: #ffffff;
+      --texto: #0f172a;
+      --gris: #475569;
+      --borde: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #dbeafe 0%, #f0f9ff 48%, #fef3c7 100%);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+    h1, h2, .tab, .tarjeta strong {
+      font-family: 'Montserrat', 'Poppins', sans-serif;
+    }
+
+    header.site-header {
+      background: linear-gradient(135deg, #072842 0%, #0369a1 55%, #0284c7 100%);
+      color: var(--blanco);
+      padding: 26px 16px 54px;
+      text-align: center;
+      border-bottom: 5px solid var(--oro);
+    }
+    .logo-main {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: var(--blanco);
+      object-fit: contain;
+      padding: 5px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      border: 3px solid var(--oro);
+    }
+    header.site-header h1 {
+      font-size: clamp(1.5rem, 3.6vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    header.site-header p {
+      opacity: 0.96;
+      font-size: 0.94rem;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: -28px auto 44px;
+      padding: 0 14px;
+    }
+    .barra {
+      background: var(--blanco);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 12px 28px rgba(7, 40, 66, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      border: 2px solid #bae6fd;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      border: 0;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      background: #e0f2fe;
+      color: var(--azul);
+      transition: all 0.2s ease;
+    }
+    .tab.activa {
+      background: linear-gradient(135deg, #082f49, #0284c7);
+      color: var(--blanco);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+    .buscador {
+      flex: 1 1 230px;
+      max-width: 340px;
+      padding: 11px 15px;
+      border: 2px solid #7dd3fc;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .buscador:focus { border-color: #0284c7; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .tarjeta {
+      background: var(--blanco);
+      border: 2px solid #e2e8f0;
+      border-top: 7px solid var(--color, var(--azul));
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(8, 47, 73, 0.08);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tarjeta:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 26px rgba(8, 47, 73, 0.16);
+    }
+    .tarjeta strong {
+      display: block;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--azul);
+    }
+    .tarjeta span {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--gris);
+    }
+
+    .vista {
+      display: none;
+      background: var(--blanco);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(8, 47, 73, 0.18);
+      border: 2px solid #082f49;
+    }
+    .vista.visible { display: block; }
+
+    .vista-institucional {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      background: linear-gradient(135deg, #072842, #0369a1);
+      color: var(--blanco);
+      border-bottom: 4px solid var(--oro);
+    }
+    .vista-institucional img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--blanco);
+      object-fit: contain;
+      padding: 4px;
+      border: 2px solid var(--oro);
+      flex-shrink: 0;
+    }
+    .vista-institucional .inst-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+    }
+    .vista-institucional .inst-sub {
+      font-size: 0.82rem;
+      opacity: 0.94;
+      font-weight: 600;
+    }
+
+    .vista-head {
+      background: #f0f9ff;
+      color: var(--azul);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #bae6fd;
+    }
+    .vista-head h2 {
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+    .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn:hover { transform: scale(1.03); }
+    .btn-volver { background: #082f49; color: #fff; }
+    .btn-imprimir { background: #0284c7; color: #fff; }
+    .btn-png { background: var(--oro); color: #0f172a; }
+
+    .tabla-wrap { padding: 16px; overflow-x: auto; }
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border: 2px solid #334155;
+      padding: 9px 7px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    th {
+      background: linear-gradient(135deg, #082f49, #0369a1);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+    }
+    .hora {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      background: #fef9c3;
+      color: #082f49;
+      white-space: nowrap;
+    }
+    .bloque {
+      border-radius: 10px;
+      padding: 8px 7px;
+      color: #fff;
+      font-weight: 800;
+      line-height: 1.25;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+    }
+    .bloque small {
+      display: block;
+      font-weight: 700;
+      opacity: 0.98;
+      margin-top: 4px;
+      font-size: 0.76rem;
+    }
+    .libre { color: #94a3b8; font-weight: 700; }
+
+    .leyenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 16px 12px;
+      align-items: center;
+    }
+    .leyenda-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .pie {
+      padding: 13px 20px 18px;
+      border-top: 2px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--gris);
+    }
+
+    /* Modo captura horizontal para celular y escritorio */
+    .vista.capturando {
+      width: 1120px !important;
+      max-width: none !important;
+      border-radius: 0 !important;
+    }
+    .vista.capturando .acciones,
+    .vista.capturando .no-export {
+      display: none !important;
+    }
+    .vista.capturando .tabla-wrap {
+      overflow: visible !important;
+    }
+    .vista.capturando table {
+      min-width: 1040px !important;
+      width: 100% !important;
+    }
+
+    @page {
+      size: landscape;
+      margin: 8mm;
+    }
+
+    @media print {
+      header.site-header,
+      .barra,
+      .grid,
+      .acciones,
+      .no-export {
+        display: none !important;
+      }
+      body, .wrap {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        max-width: 100%;
+      }
+      .vista.visible {
+        box-shadow: none;
+        border: 2px solid #082f49;
+        width: 100%;
+      }
+      .tabla-wrap { overflow: visible; }
+      table { min-width: 100%; }
+      .bloque, th, .hora, .leyenda-item, .vista-institucional {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <img src="logo.png" alt="Escudo Unidad Educativa Vicente Rocafuerte" class="logo-main" onerror="this.style.display='none'" />
+    <h1>Horario de Clases</h1>
+    <p>Unidad Educativa Vicente Rocafuerte · Código AMIE 09H03844 · El Empalme – Ecuador</p>
+  </header>
+
+  <div class="wrap">
+    <div class="barra">
+      <div class="tabs">
+        <button id="tab-cursos" class="tab activa" type="button">Por Curso</button>
+        <button id="tab-docentes" class="tab" type="button">Por Docente</button>
+      </div>
+      <input id="buscador" class="buscador" type="search" placeholder="Buscar curso o docente..." />
+    </div>
+
+    <div id="grid" class="grid"></div>
+
+    <section id="vista" class="vista">
+      <div class="vista-institucional">
+        <img src="logo.png" alt="Logo U.E. Vicente Rocafuerte" onerror="this.style.display='none'" />
+        <div>
+          <div class="inst-title">Unidad Educativa Vicente Rocafuerte</div>
+          <div class="inst-sub">Código AMIE 09H03844 · El Empalme – Ecuador · “Educando para la vida”</div>
+        </div>
+      </div>
+
+      <div class="vista-head">
+        <h2 id="titulo-vista">Horario</h2>
+        <div class="acciones">
+          <button id="btn-volver" class="btn btn-volver" type="button">← Volver</button>
+          <button id="btn-imprimir" class="btn btn-imprimir" type="button">Imprimir / PDF</button>
+          <button id="btn-png" class="btn btn-png" type="button">Descargar PNG</button>
+        </div>
+      </div>
+
+      <div id="tabla-wrap" class="tabla-wrap"></div>
+      <div id="leyenda" class="leyenda"></div>
+
+      <div class="pie">
+        <span>Código AMIE 09H03844 · “Educando para la vida”</span>
+        <span>Elaborado por <strong>Econ. Adrián Silva</strong></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Colores llamativos por MATERIA (para la pantalla Por Curso)
+    const COLOR_MATERIA = {
+      'lenguaje': '#e11d48',
+      'lengua': '#db2777',
+      'matematicas': '#2563eb',
+      'matemática': '#2563eb',
+      'ciencias naturales': '#059669',
+      'ciencias sociales': '#7c3aed',
+      'ingles': '#0891b2',
+      'e.c.a': '#ea580c',
+      'filosofía': '#4f46e5',
+      'historia': '#9333ea',
+      'ciudadanía -emprendimienton': '#d97706',
+      'fisica- biologia-quimica': '#0d9488',
+      'problemas mundo': '#be123c'
+    };
+
+    // Colores llamativos por CURSO (para la pantalla Por Docente)
+    const COLOR_CURSO = {
+      '8vo': '#0284c7',
+      'noveno': '#059669',
+      '9no': '#059669',
+      'décimo': '#7c3aed',
+      '10mo': '#7c3aed',
+      '1ero': '#ea580c',
+      '1ro': '#ea580c',
+      '2do': '#db2777',
+      'tercero': '#dc2626',
+      '3ro': '#dc2626'
+    };
+
+    function colorMateria(nombre) {
+      const k = (nombre || '').toLowerCase().trim();
+      for (const [clave, hex] of Object.entries(COLOR_MATERIA)) {
+        if (k.includes(clave)) return hex;
+      }
+      return '#0f766e';
+    }
+
+    function colorCursoTexto(texto) {
+      const t = (texto || '').toLowerCase();
+      if (t.includes('8vo') || t.includes('octavo')) return '#0284c7';
+      if (t.includes('9no') || t.includes('noveno')) return '#059669';
+      if (t.includes('10mo') || t.includes('décimo') || t.includes('decimo')) return '#7c3aed';
+      if (t.includes('1ero') || t.includes('1ro')) return '#ea580c';
+      if (t.includes('2do')) return '#db2777';
+      if (t.includes('3ro') || t.includes('tercero')) return '#dc2626';
+      return '#0369a1';
+    }
+
+    const CURSOS = [
+      {
+        id: '8VO', nombre: '8vo EGB', nivel: 'Básica Superior', color: '#0284c7',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          [{ materia: 'Lenguaje', docente: 'Msc. Luis' }, { materia: 'Ciencias Sociales', docente: 'Msc. Diana' }, { materia: 'Ciencias Naturales', docente: 'Msc. Maythe' }, { materia: 'Matematicas', docente: 'Msc. Cristhian' }],
+          [null, null, { materia: 'Ingles', docente: 'Msc. Luis' }, null],
+          [null, null, null, null]
+        ]
+      },
+      {
+        id: '9NO', nombre: '9no EGB', nivel: 'Básica Superior', color: '#059669',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          [{ materia: 'Ciencias Naturales', docente: 'Msc. Maythe' }, { materia: 'Ciencias Sociales', docente: 'Msc. Wiilliam' }, { materia: 'Matematicas', docente: 'Msc. Wiilliam' }, { materia: 'Ingles', docente: 'Msc. Luis' }],
+          [{ materia: 'E.C.A', docente: 'Msc. Cristhian' }, { materia: 'Lenguaje', docente: 'Msc. Maythe' }, null, null],
+          [null, null, null, null]
+        ]
+      },
+      {
+        id: '10MO', nombre: '10mo EGB', nivel: 'Básica Superior', color: '#7c3aed',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          [{ materia: 'Matematicas', docente: 'Msc. Wiilliam' }, { materia: 'Ciencias Naturales', docente: 'Msc. Maythe' }, { materia: 'Ingles', docente: 'Msc. Luis' }, { materia: 'Ciencias Sociales', docente: 'Msc. Wiilliam' }],
+          [null, null, null, { materia: 'Lengua', docente: 'Msc. Pilar' }],
+          [null, null, null, null]
+        ]
+      },
+      {
+        id: '1BGU', nombre: '1ro Bachillerato', nivel: 'Bachillerato', color: '#ea580c',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          [{ materia: 'E.C.A', docente: 'Msc. Adrian' }, { materia: 'Ingles', docente: 'Msc. Luis' }, { materia: 'Ciudadanía -Emprendimienton', docente: 'Msc. Diana' }, { materia: 'Lengua', docente: 'Msc. Pilar' }],
+          [{ materia: 'Filosofía', docente: 'Msc. Maythe' }, { materia: 'Historia', docente: 'Msc. Diana' }, { materia: 'Fisica- Biologia-Quimica', docente: 'Msc. Darling Mendoza' }, { materia: 'Matematicas', docente: 'Msc. Wiilliam' }],
+          [null, null, null, null]
+        ]
+      },
+      {
+        id: '2BGU', nombre: '2do Bachillerato', nivel: 'Bachillerato', color: '#db2777',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          [{ materia: 'Historia', docente: 'Msc. Diana' }, { materia: 'Matematicas', docente: 'Msc. Cristhian' }, { materia: 'Fisica- Biologia-Quimica', docente: 'Msc. Darling Mendoza' }, { materia: 'Ciudadanía -Emprendimienton', docente: 'Msc. Diana' }],
+          [{ materia: 'Lengua', docente: 'Msc. Pilar' }, null, { materia: 'Filosofía', docente: 'Msc. Maythe' }, { materia: 'Ingles', docente: 'Msc. Luis' }],
+          [null, null, null, null]
+        ]
+      },
+      {
+        id: '3BGU', nombre: '3ro Bachillerato', nivel: 'Bachillerato', color: '#dc2626',
+        dias: ['Lunes', 'Martes'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          [{ materia: 'Lengua', docente: 'Msc. Pilar' }, { materia: 'Fisica- Biologia-Quimica', docente: 'Msc. Darling Mendoza' }],
+          [{ materia: 'Historia', docente: 'Msc. Diana' }, { materia: 'Problemas mundo', docente: 'Msc. Luis' }],
+          [{ materia: 'Ingles', docente: 'Msc. Luis' }, { materia: 'Ciudadanía -Emprendimienton', docente: 'Msc. Diana' }]
+        ]
+      }
+    ];
+
+    const DOCENTES = [
+      {
+        id: 'PILAR', nombre: 'Msc. Pilar', color: '#082f49',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          ['3ero Bach lengua', null, null, '10mo Lengua'],
+          ['2do Bach lengua', null, null, '1ero Lengua'],
+          [null, null, null, null]
+        ]
+      },
+      {
+        id: 'MAYTHE', nombre: 'Msc. Maythe', color: '#059669',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          ['9no ciencias', '10mo ciencias', '8vo ciencia', null],
+          ['1ro filosofía', '9no lenguaje', 'filosofía 2do', null],
+          [null, null, null, null]
+        ]
+      },
+      {
+        id: 'LUIS', nombre: 'Msc. Luis', color: '#0891b2',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          ['8vo Lengua', '1ero Bach Ingles', '10mo ingles', '9no ingles'],
+          [null, '3ro Problemas Mundo', '8vo ingles', '2do Bach ingles'],
+          ['3ero Bach ingles', null, null, null]
+        ]
+      },
+      {
+        id: 'DARLING', nombre: 'Msc. Darling Mendoza', color: '#4f46e5',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          [null, '3ero', '2do', null],
+          [null, null, '1ero', null],
+          [null, null, null, null]
+        ]
+      },
+      {
+        id: 'DIANA', nombre: 'Msc. Diana', color: '#9333ea',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          ['2do Bach historia', '8vo ciencias', 'emprendimiento 1ero', 'emprendimiento 2do'],
+          ['3ero Bach Historia', '2do Bach historia', null, null],
+          [null, 'emprendimiento 3ro', null, null]
+        ]
+      },
+      {
+        id: 'WILLIAM', nombre: 'Msc. William', color: '#d97706',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        horas: ['7.30- 8:00 H', '8:00- 8:30 H', '8:30- 9:00 H'],
+        matriz: [
+          ['10mo matemáticas', 'Estudios 9no', 'Matemática 9no', '10mo Estudios'],
+          [null, null, null, 'Matemáticas 1ero'],
+          [null, null, null, null]
+        ]
+      },
+      {
+        id: 'ADRIAN', nombre: 'Msc. Adrián', color: '#e11d48',
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Miércoles'],
+        horas: ['8:00 h- 9:00 h', '9:00 h- 10:00 h', '10:00 h-11:00 h'],
+        matriz: [
+          ['Eca 1ero', 'Mate 2do Bach', null, '8vo Matematica'],
+          ['Eca noveno', null, null, null],
+          [null, null, null, null]
+        ]
+      }
+    ];
+
+    let modo = 'cursos';
+    let nombreArchivo = 'Horario.png';
+
+    function pintarTarjetas() {
+      const filtro = document.getElementById('buscador').value.trim().toLowerCase();
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+
+      const lista = modo === 'cursos'
+        ? CURSOS.filter(c => `${c.nombre} ${c.nivel}`.toLowerCase().includes(filtro))
+        : DOCENTES.filter(d => d.nombre.toLowerCase().includes(filtro));
+
+      lista.forEach(item => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'tarjeta';
+        el.style.setProperty('--color', item.color);
+        el.innerHTML = `<strong>${item.nombre}</strong><span>${modo === 'cursos' ? item.nivel : 'Horario docente'}</span>`;
+        el.onclick = () => (modo === 'cursos' ? verCurso(item) : verDocente(item));
+        grid.appendChild(el);
+      });
+    }
+
+    function construirTabla(dias, horas, matriz, tipo) {
+      const leyendaMap = new Map();
+      let html = '<table><thead><tr><th>Hora</th>';
+      dias.forEach(d => { html += `<th>${d}</th>`; });
+      html += '</tr></thead><tbody>';
+
+      matriz.forEach((fila, hi) => {
+        html += `<tr><td class="hora">${horas[hi] || ''}</td>`;
+        fila.forEach(celda => {
+          if (!celda) {
+            html += '<td><span class="libre">—</span></td>';
+          } else if (typeof celda === 'string') {
+            const bg = colorCursoTexto(celda);
+            leyendaMap.set(celda, bg);
+            html += `<td><div class="bloque" style="background:${bg}">${celda}</div></td>`;
+          } else {
+            const bg = colorMateria(celda.materia);
+            leyendaMap.set(celda.materia, bg);
+            html += `<td><div class="bloque" style="background:${bg}">${celda.materia}${celda.docente ? `<small>${celda.docente}</small>` : ''}</div></td>`;
+          }
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+
+      const leyendaEl = document.getElementById('leyenda');
+      leyendaEl.innerHTML = Array.from(leyendaMap.entries())
+        .map(([label, hex]) => `<span class="leyenda-item" style="background:${hex}">${label}</span>`)
+        .join('');
+
+      return html;
+    }
+
+    function verCurso(curso) {
+      nombreArchivo = `Horario_${curso.id}_horizontal.png`;
+      document.getElementById('titulo-vista').textContent = `${curso.nombre} · ${curso.nivel}`;
+      document.getElementById('tabla-wrap').innerHTML = construirTabla(curso.dias, curso.horas, curso.matriz, 'curso');
+      document.getElementById('grid').style.display = 'none';
+      document.getElementById('vista').classList.add('visible');
+    }
+
+    function verDocente(docente) {
+      nombreArchivo = `Horario_${docente.id}_horizontal.png`;
+      document.getElementById('titulo-vista').textContent = `${docente.nombre} · Horario Docente`;
+      document.getElementById('tabla-wrap').innerHTML = construirTabla(docente.dias, docente.horas, docente.matriz, 'docente');
+      document.getElementById('grid').style.display = 'none';
+      document.getElementById('vista').classList.add('visible');
+    }
+
+    function volver() {
+      document.getElementById('vista').classList.remove('visible');
+      document.getElementById('grid').style.display = 'grid';
+    }
+
+    async function descargarPNG() {
+      const vista = document.getElementById('vista');
+      if (typeof html2canvas !== 'function') {
+        window.print();
+        return;
+      }
+      vista.classList.add('capturando');
+      try {
+        const canvas = await html2canvas(vista, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          width: vista.scrollWidth,
+          windowWidth: 1200
+        });
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        if (!blob) throw new Error('Blob vacío');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nombreArchivo;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch {
+        window.print();
+      } finally {
+        vista.classList.remove('capturando');
+      }
+    }
+
+    document.getElementById('tab-cursos').onclick = () => {
+      modo = 'cursos';
+      document.getElementById('tab-cursos').classList.add('activa');
+      document.getElementById('tab-docentes').classList.remove('activa');
+      volver();
+      pintarTarjetas();
+    };
+    document.getElementById('tab-docentes').onclick = () => {
+      modo = 'docentes';
+      document.getElementById('tab-docentes').classList.add('activa');
+      document.getElementById('tab-cursos').classList.remove('activa');
+      volver();
+      pintarTarjetas();
+    };
+    document.getElementById('buscador').oninput = pintarTarjetas;
+    document.getElementById('btn-volver').onclick = volver;
+    document.getElementById('btn-imprimir').onclick = () => window.print();
+    document.getElementById('btn-png').onclick = descargarPNG;
+
+    pintarTarjetas();
+  </script>
+</body>
+</html>
